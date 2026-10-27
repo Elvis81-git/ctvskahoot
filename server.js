@@ -306,6 +306,85 @@ io.on('connection', (socket) => {
         io.emit('system_message', `🔄 老師已還原系統預設題庫（共 ${questions.length} 題），從第 1 題開始！${resetScores ? '（全班積分已歸零）' : ''}`);
     });
 
+    // 老師：隨機打亂題目與選項順序
+    socket.on('teacher_shuffle_questions', (data) => {
+        if (socket.id !== teacherSocketId) return;
+        const { resetScores } = data || {};
+
+        // Fisher-Yates 洗牌演算法
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        const labels = ['(A)', '(B)', '(C)', '(D)', '(E)', '(F)'];
+
+        // 1. 先打亂題目陣列順序
+        const shuffledQuestions = shuffleArray(questions);
+
+        // 2. 更新每題題號，並打亂該題的選項與重設正確答案索引
+        questions = shuffledQuestions.map((q, idx) => {
+            // 移除原本題目開頭的題號 (例如 "15. ")，重新加上新題號
+            const cleanQuestionText = q.question.replace(/^\d+[\.\、\s]+/, '');
+            const newQuestionText = `${idx + 1}. ${cleanQuestionText}`;
+
+            if (q.type === 'multiple_choice' && Array.isArray(q.options)) {
+                // 將每個選項綁定是否為正確答案，並去除原本開頭的 (A) (B) (C) (D) 標籤
+                const optionItems = q.options.map((optText, optIdx) => {
+                    const cleanOpt = String(optText).replace(/^[\(\（][A-Za-z][\)\）]\s*/, '');
+                    return {
+                        cleanText: cleanOpt,
+                        isCorrect: optIdx === q.answer
+                    };
+                });
+
+                // 打亂選項順序
+                const shuffledOptions = shuffleArray(optionItems);
+
+                // 重新加上 (A) (B) (C) (D) 標籤並找出新的正確答案索引
+                let newAnswerIdx = 0;
+                const finalOptions = shuffledOptions.map((item, newOptIdx) => {
+                    if (item.isCorrect) newAnswerIdx = newOptIdx;
+                    const prefix = labels[newOptIdx] || `(${newOptIdx + 1})`;
+                    return `${prefix} ${item.cleanText}`;
+                });
+
+                return {
+                    ...q,
+                    id: idx + 1,
+                    question: newQuestionText,
+                    options: finalOptions,
+                    answer: newAnswerIdx
+                };
+            }
+
+            return {
+                ...q,
+                id: idx + 1,
+                question: newQuestionText
+            };
+        });
+
+        currentQuestionIndex = 0;
+        isBuzzerActive = false;
+        isFastModeActive = false;
+        buzzerQueue = [];
+        fastModeAnsweredPlayers.clear();
+
+        if (resetScores) {
+            Object.values(players).forEach(p => p.score = 0);
+            io.emit('update_players', Object.values(players));
+        }
+
+        io.emit('buzzer_queue_updated', []);
+        emitNewQuestion();
+        io.emit('system_message', `🔀 老師已隨機打亂所有題目與選項順序！重新從第 1 題開始！${resetScores ? '（全班積分已歸零）' : ''}`);
+    });
+
     // 老師：完成作答 (觸發頒獎典禮與全班排名)
     socket.on('teacher_finish_quiz', () => {
         if (socket.id !== teacherSocketId) return; 

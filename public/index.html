@@ -122,6 +122,7 @@
                     <span style="font-weight: bold; color: #004085;">📚 題庫管理：</span>
                     <input type="file" id="questionFileInput" accept=".json,application/json" class="hidden" onchange="handleQuestionFileUpload(event)">
                     <button onclick="document.getElementById('questionFileInput').click()" style="background-color: #28a745; padding: 6px 12px; font-size: 14px; margin: 2px;">📂 上傳自訂題庫 (.json)</button>
+                    <button onclick="shuffleQuestions()" style="background-color: #e83e8c; padding: 6px 12px; font-size: 14px; margin: 2px;">🔀 隨機打亂題目與選項</button>
                     <button onclick="downloadSampleJson()" style="background-color: #6f42c1; padding: 6px 12px; font-size: 14px; margin: 2px;">📥 下載題庫範例檔</button>
                     <button onclick="resetDefaultQuestions()" style="background-color: #6c757d; padding: 6px 12px; font-size: 14px; margin: 2px;">🔄 還原預設題庫</button>
                 </div>
@@ -351,6 +352,13 @@
             }
         };
         reader.readAsText(file, 'UTF-8');
+    }
+
+    // 隨機打亂題目與選項
+    function shuffleQuestions() {
+        if (!confirm('確定要隨機打亂所有「題目順序」與「選項順序」並重新從第 1 題開始嗎？')) return;
+        const resetScores = confirm('是否要同時將「目前所有學生的積分歸零」？\n（按「確定」歸零積分，按「取消」保留現有積分）');
+        socket.emit('teacher_shuffle_questions', { resetScores });
     }
 
     // 還原預設題庫
