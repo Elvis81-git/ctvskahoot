@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互動搶答系統</title>
+    <style>
+        body { font-family: '微軟正黑體', sans-serif; text-align: center; background-color: #f4f4f9; margin: 0; padding: 20px; }
+        .hidden { display: none !important; }
+        
+        .main-layout { display: flex; max-width: 1100px; margin: auto; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .container { flex: 2; min-width: 300px; max-width: 750px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); box-sizing: border-box; }
+        
+        .leaderboard-container { flex: 1; min-width: 280px; max-width: 320px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: left; box-sizing: border-box; }
+        .leaderboard-title { text-align: center; margin-top: 0; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+        .leaderboard-list { list-style: none; padding: 0; margin: 0; }
+        .leaderboard-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 10px; margin: 8px 0; border-radius: 6px; background-color: #f8f9fa; border-left: 4px solid #ccc; font-size: 16px; }
+        
+        .leaderboard-item.rank-0 { background-color: #fff3cd; border-left-color: #ffc107; font-weight: bold; }
+        .leaderboard-item.rank-1 { background-color: #e2e3e5; border-left-color: #6c757d; }
+        .leaderboard-item.rank-2 { background-color: #d1ecf1; border-left-color: #17a2b8; }
+        .player-score { font-weight: bold; color: #28a745; font-size: 18px; }
+
+        button { padding: 10px 20px; margin: 5px; font-size: 16px; cursor: pointer; border: none; border-radius: 5px; background-color: #007bff; color: white; transition: 0.3s; }
+        button:hover { background-color: #0056b3; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        
+        #buzzerBtn {
+            position: fixed;
+            width: 100px; height: 100px; border-radius: 50%;
+            background-color: #dc3545; font-size: 20px; font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 1000;
+            transition: left 0.3s ease-out, top 0.3s ease-out;
+        }
+        
+        .option-btn { display: block; width: 100%; margin: 10px 0; background-color: #28a745; transition: all 0.2s; white-space: pre-wrap; text-align: left;}
+        #questionText { white-space: pre-wrap; text-align: left; background: #e9ecef; padding: 15px; border-radius: 8px;}
+        #messages { margin-top: 20px; padding: 10px; background: #e9ecef; border-radius: 5px; height: 140px; overflow-y: auto; text-align: left;}
+        
+        /* 頒獎典禮與全班排名特效 */
+        #finalResultSection, #fullRankingSection { text-align: center; background: white; padding: 40px 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-width: 800px; margin: 0 auto; width: 100%;}
+        .podium-text { font-size: 24px; margin: 20px 0; padding: 15px; border-radius: 10px; font-weight: bold; }
+        .podium-3 { background-color: #fce8cd; color: #a66a1a; border: 2px solid #d48f35; }
+        .podium-2 { background-color: #e2e3e5; color: #495057; border: 2px solid #adb5bd; }
+        .podium-1 { background-color: #fff3cd; color: #856404; border: 3px solid #ffc107; font-size: 32px; padding: 25px; transform: scale(1.05); }
+        
+        .reveal-anim { animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: translateY(30px) scale(0.9); }
+        @keyframes popIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        /* 全班排名表格樣式 */
+        .full-ranking-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .full-ranking-table th, .full-ranking-table td { border: 1px solid #dee2e6; padding: 15px; font-size: 18px; }
+        .full-ranking-table th { background-color: #007bff; color: white; }
+        .full-ranking-table tr:nth-child(even) { background-color: #f8f9fa; }
+        .full-ranking-table tr:hover { background-color: #e2e6ea; }
+        .medal-icon { font-size: 24px; }
+    </style>
+</head>
+<body>
+
+<div class="main-layout">
+    <div id="finalResultSection" class="hidden">
+        <h1 style="font-size: 2.5em; color: #dc3545; margin-bottom: 40px;">🎉 測驗結束！最終頒獎典禮 🎉</h1>
+        <div id="rank3" class="podium-text podium-3 hidden">🥉 第三名：<span id="name3"></span> (<span id="score3"></span> 分)</div>
+        <div id="rank2" class="podium-text podium-2 hidden">🥈 第二名：<span id="name2"></span> (<span id="score2"></span> 分)</div>
+        <div id="rank1" class="podium-text podium-1 hidden">👑 🥇 第一名：<span id="name1"></span> (<span id="score1"></span> 分) 🏆</div>
+        
+        <button id="showFullRankBtn" class="hidden" onclick="showFullRanking()" style="margin-top: 35px; background-color: #17a2b8; padding: 15px 30px; font-size: 20px; border-radius: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">查看全班完整排名 ➡️</button>
+    </div>
+
+    <div id="fullRankingSection" class="hidden">
+        <h2 style="color: #007bff; font-size: 2em; margin-top: 0;">📋 班級英雄榜 (完整成績)</h2>
+        <table class="full-ranking-table">
+            <thead>
+                <tr>
+                    <th style="width: 20%;">名次</th>
+                    <th style="width: 50%;">姓名</th>
+                    <th style="width: 30%;">總得分</th>
+                </tr>
+            </thead>
+            <tbody id="fullRankingTableBody">
+                </tbody>
+        </table>
+    </div>
+
+    <div class="container" id="mainContainer">
+        <h1>🚀 課堂搶答系統</h1>
+
+        <div id="loginSection">
+            <input type="text" id="username" placeholder="輸入姓名或暱稱" style="padding: 10px; font-size: 16px; width: 80%; max-width: 300px;">
+            <br><br>
+            <button onclick="join('student')">👨‍🎓 學生登入</button>
+            <button id="teacherBtn" onclick="join('teacher')" style="background-color: #6c757d;">👨‍🏫 教師登入</button>
+        </div>
+
+        <div id="gameSection" class="hidden">
+            <h2 id="questionText">等待老師派題...</h2>
+            <div id="optionsContainer" class="hidden"></div>
+            
+            <div id="teacherPanel" class="hidden" style="margin-top:20px; padding:15px; border: 2px dashed #ffc107; background: #fffdf5; border-radius: 8px;">
+                <h3 style="margin-top:0;">🛠️ 教師控制台</h3>
+                
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 15px;">
+                    <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; border: 1px solid #dee2e6;">
+                        <label style="font-weight: bold; color: #333;">互動模式：</label>
+                        <select id="modeSelect" onchange="changeMode(this.value)" style="padding: 6px; font-size: 15px; border-radius: 4px;">
+                            <option value="buzzer">🔔 搶答模式 (亂跑按鈕)</option>
+                            <option value="fast">⚡ 快速回答 (Kahoot全員)</option>
+                        </select>
+                    </div>
+
+                    <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; border: 1px solid #dee2e6;">
+                        <label style="font-weight: bold; color: #333;">指定跳題：</label>
+                        <select id="jumpSelect" style="padding: 6px; font-size: 15px; border-radius: 4px; min-width: 100px;">
+                        </select>
+                        <button onclick="jumpToQuestion()" style="background-color: #17a2b8; padding: 6px 12px; margin: 0 0 0 5px;">跳轉</button>
+                    </div>
+                </div>
+
+                <!-- 題庫管理區塊 -->
+                <div style="background: #f1f8ff; padding: 10px; border-radius: 5px; border: 1px solid #b8daff; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;">
+                    <span style="font-weight: bold; color: #004085;">📚 題庫管理：</span>
+                    <input type="file" id="questionFileInput" accept=".json,application/json" class="hidden" onchange="handleQuestionFileUpload(event)">
+                    <button onclick="document.getElementById('questionFileInput').click()" style="background-color: #28a745; padding: 6px 12px; font-size: 14px; margin: 2px;">📂 上傳自訂題庫 (.json)</button>
+                    <button onclick="downloadSampleJson()" style="background-color: #6f42c1; padding: 6px 12px; font-size: 14px; margin: 2px;">📥 下載題庫範例檔</button>
+                    <button onclick="resetDefaultQuestions()" style="background-color: #6c757d; padding: 6px 12px; font-size: 14px; margin: 2px;">🔄 還原預設題庫</button>
+                </div>
+
+                <button id="buzzerModeBtn" onclick="startBuzzer()">開放搶答 (由系統倒數3秒)</button>
+                <button id="fastModeBtn" onclick="startFastMode()" class="hidden" style="background-color: #fd7e14;">開始作答 (全員快速回答)</button>
+                <button id="revealBtn" onclick="revealAnswer()" style="background-color: #ffc107; color: #212529; font-weight: bold;">💡 公布答案</button>
+                
+                <button id="nextOrFinishBtn" onclick="nextQuestion()" style="background-color: #6c757d;">下一題</button>
+            </div>
+
+            <div id="messages"></div>
+            <h3 id="queueWrapper">目前的搶答順位：<span id="queueDisplay" style="color:red;">無</span></h3>
+        </div>
+    </div>
+
+    <div id="leaderboardSection" class="leaderboard-container hidden">
+        <h3 class="leaderboard-title">🏆 即時排行榜</h3>
+        <ul id="leaderboardList" class="leaderboard-list"></ul>
+    </div>
+</div>
+
+<button id="buzzerBtn" class="hidden" onclick="buzz()">搶答！</button>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    let myRole = '';
+    let moveInterval = null;
+    let currentQuestionMode = 'buzzer';
+
+    socket.on('teacher_status_update', (status) => {
+        const teacherBtn = document.getElementById('teacherBtn');
+        if (status.hasTeacher) {
+            teacherBtn.disabled = true;
+            teacherBtn.style.backgroundColor = '#ccc';
+            teacherBtn.innerText = '👨‍🏫 教師已登入 (無空位)';
+        } else {
+            teacherBtn.disabled = false;
+            teacherBtn.style.backgroundColor = '#6c757d';
+            teacherBtn.innerText = '👨‍🏫 教師登入';
+        }
+    });
+
+    function stopBuzzerMove() {
+        if (moveInterval) {
+            clearInterval(moveInterval);
+            moveInterval = null;
+        }
+        const btn = document.getElementById('buzzerBtn');
+        if (btn) btn.classList.add('hidden');
+    }
+
+    socket.on('mode_changed', (data) => {
+        stopBuzzerMove();
+        currentQuestionMode = data.mode;
+        const buzzerBtn = document.getElementById('buzzerModeBtn');
+        const fastBtn = document.getElementById('fastModeBtn');
+        const modeSelect = document.getElementById('modeSelect');
+        const queueWrapper = document.getElementById('queueWrapper');
+        
+        if (modeSelect) modeSelect.value = data.mode;
+        
+        if (data.mode === 'buzzer') {
+            if (buzzerBtn) buzzerBtn.classList.remove('hidden');
+            if (fastBtn) fastBtn.classList.add('hidden');
+            if (queueWrapper) queueWrapper.classList.remove('hidden');
+        } else {
+            if (buzzerBtn) buzzerBtn.classList.add('hidden');
+            if (fastBtn) fastBtn.classList.remove('hidden');
+            if (queueWrapper) queueWrapper.classList.add('hidden'); 
+        }
+    });
+
+    function changeMode(mode) {
+        socket.emit('teacher_change_mode', { mode });
+    }
+
+    function join(role) {
+        const name = document.getElementById('username').value;
+        if (!name) return alert('請輸入姓名！');
+        
+        myRole = role;
+        socket.emit('join', { name, role });
+        
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('gameSection').classList.remove('hidden');
+        document.getElementById('leaderboardSection').classList.remove('hidden');
+        
+        if (role === 'teacher') {
+            document.getElementById('teacherPanel').classList.remove('hidden');
+        }
+    }
+
+    socket.on('new_question', (q) => {
+        stopBuzzerMove();
+        currentQuestionMode = q.mode;
+        
+        // 恢復教師端按鈕可點擊狀態
+        const buzzerBtn = document.getElementById('buzzerModeBtn');
+        const fastBtn = document.getElementById('fastModeBtn');
+        const revealBtn = document.getElementById('revealBtn');
+        if (buzzerBtn) buzzerBtn.disabled = false;
+        if (fastBtn) fastBtn.disabled = false;
+        if (revealBtn) revealBtn.disabled = false;
+
+        document.getElementById('questionText').innerText = q.question;
+        const optionsDiv = document.getElementById('optionsContainer');
+        optionsDiv.innerHTML = '';
+        
+        // 處理動態「下一題 / 完成作答」按鈕
+        const nextBtn = document.getElementById('nextOrFinishBtn');
+        if (q.currentIndex === q.total - 1) {
+            nextBtn.innerText = '🏁 完成作答！(公布排名)';
+            nextBtn.style.backgroundColor = '#dc3545'; 
+            nextBtn.onclick = finishQuiz;
+        } else {
+            nextBtn.innerText = '下一題';
+            nextBtn.style.backgroundColor = '#6c757d'; 
+            nextBtn.onclick = nextQuestion;
+        }
+
+        const jumpSelect = document.getElementById('jumpSelect');
+        if (jumpSelect.children.length !== q.total) {
+            jumpSelect.innerHTML = '';
+            for (let i = 0; i < q.total; i++) {
+                let opt = document.createElement('option');
+                opt.value = i;
+                opt.innerText = `第 ${i + 1} 題`;
+                jumpSelect.appendChild(opt);
+            }
+        }
+        jumpSelect.value = q.currentIndex; 
+
+        if (q.type === 'multiple_choice') {
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.disabled = true; 
+                btn.onclick = () => submitAnswer(index);
+                optionsDiv.appendChild(btn);
+            });
+            optionsDiv.classList.remove('hidden');
+            
+            if (q.mode === 'fast') {
+                logMessage("💡 本題為【快速回答模式】，請等待老師啟動作答！");
+            }
+        }
+    });
+
+    socket.on('update_players', (allPlayers) => {
+        const list = document.getElementById('leaderboardList');
+        list.innerHTML = '';
+        
+        const students = allPlayers
+            .filter(p => p.role === 'student')
+            .sort((a, b) => b.score - a.score);
+            
+        if (students.length === 0) {
+            list.innerHTML = '<li style="color:#999; text-align:center; padding:10px;">目前尚無學生加入</li>';
+            return;
+        }
+
+        students.forEach((student, index) => {
+            const li = document.createElement('li');
+            li.className = `leaderboard-item rank-${index < 3 ? index : 'normal'}`;
+            
+            let medal = '';
+            if (index === 0) medal = '🥇 ';
+            else if (index === 1) medal = '🥈 ';
+            else if (index === 2) medal = '🥉 ';
+            else medal = `第 ${index + 1} 名：`;
+            
+            li.innerHTML = `
+                <span>${medal}${student.name}</span>
+                <span class="player-score">${student.score} pts</span>
+            `;
+            list.appendChild(li);
+        });
+    });
+
+    // --- 教師端按鈕功能 ---
+    function startBuzzer() { socket.emit('teacher_start_buzzer'); }
+    function startFastMode() { socket.emit('teacher_start_fast_mode'); }
+    function revealAnswer() { socket.emit('teacher_reveal_answer'); }
+    function nextQuestion() { socket.emit('teacher_next_question'); }
+    
+    function jumpToQuestion() {
+        const selectedIdx = parseInt(document.getElementById('jumpSelect').value);
+        socket.emit('teacher_jump_question', selectedIdx);
+    }
+    
+    function finishQuiz() {
+        socket.emit('teacher_finish_quiz');
+    }
+
+    // 上傳自訂題庫 (.json)
+    function handleQuestionFileUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    alert('❌ 檔案格式錯誤：JSON 內容必須是包含題目的陣列 [...]');
+                    return;
+                }
+
+                // 檢查每題是否具備基本欄位
+                for (let i = 0; i < parsed.length; i++) {
+                    const q = parsed[i];
+                    if (typeof q.question !== 'string' || !Array.isArray(q.options) || typeof q.answer !== 'number') {
+                        alert(`❌ 第 ${i + 1} 題格式不完整！每題必須包含 question (字串)、options (陣列) 與 answer (數字索引 0~3)。`);
+                        return;
+                    }
+                }
+
+                const resetScores = confirm(`✅ 成功讀取 ${parsed.length} 題！\n\n請問是否要同時將「目前所有學生的積分歸零」重新計分？\n（按「確定」歸零積分，按「取消」保留現有積分）`);
+                socket.emit('teacher_upload_questions', { newQuestions: parsed, resetScores });
+            } catch (err) {
+                alert('❌ JSON 語法解析失敗，請確認檔案是否為正確的 JSON 格式！\n錯誤訊息：' + err.message);
+            } finally {
+                event.target.value = ''; // 清空 input 以便重複選擇同檔案
+            }
+        };
+        reader.readAsText(file, 'UTF-8');
+    }
+
+    // 還原預設題庫
+    function resetDefaultQuestions() {
+        if (!confirm('確定要還原成系統預設題庫並回到第 1 題嗎？')) return;
+        const resetScores = confirm('是否要同時將「目前所有學生的積分歸零」？\n（按「確定」歸零積分，按「取消」保留現有積分）');
+        socket.emit('teacher_reset_default_questions', { resetScores });
+    }
+
+    // 下載題庫範例檔 (.json)
+    function downloadSampleJson() {
+        const sample = [
+            {
+                "id": 1,
+                "type": "multiple_choice",
+                "question": "1. 這是一道範例題目，請問 1 + 1 等於多少？",
+                "options": [
+                    "(A) 1",
+                    "(B) 2",
+                    "(C) 3",
+                    "(D) 4"
+                ],
+                "answer": 1
+            },
+            {
+                "id": 2,
+                "type": "multiple_choice",
+                "question": "2. 第二題範例：下列哪一個組合鍵是複製？",
+                "options": [
+                    "(A) Ctrl + C",
+                    "(B) Ctrl + V",
+                    "(C) Ctrl + X",
+                    "(D) Ctrl + Z"
+                ],
+                "answer": 0
+            }
+        ];
+        const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sample_questions.json';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // --- 頒獎典禮與全班排名切換邏輯 ---
+    socket.on('show_final_results', (allStudents) => {
+        stopBuzzerMove();
+        // 隱藏原本的遊戲區與右側排行榜
+        document.getElementById('mainContainer').classList.add('hidden');
+        document.getElementById('leaderboardSection').classList.add('hidden');
+        
+        // 顯示頒獎典禮大區塊
+        const finalSec = document.getElementById('finalResultSection');
+        finalSec.classList.remove('hidden');
+
+        const rank1 = document.getElementById('rank1');
+        const rank2 = document.getElementById('rank2');
+        const rank3 = document.getElementById('rank3');
+
+        // 取出前三名
+        const top3 = allStudents.slice(0, 3);
+
+        if(top3[2]) {
+            document.getElementById('name3').innerText = top3[2].name;
+            document.getElementById('score3').innerText = top3[2].score;
+        } else { rank3.innerHTML = "🥉 第三名：從缺"; }
+
+        if(top3[1]) {
+            document.getElementById('name2').innerText = top3[1].name;
+            document.getElementById('score2').innerText = top3[1].score;
+        } else { rank2.innerHTML = "🥈 第二名：從缺"; }
+
+        if(top3[0]) {
+            document.getElementById('name1').innerText = top3[0].name;
+            document.getElementById('score1').innerText = top3[0].score;
+        } else { rank1.innerHTML = "👑 🥇 第一名：從缺"; }
+
+        // 時間差動態揭曉
+        setTimeout(() => { rank3.classList.remove('hidden'); rank3.classList.add('reveal-anim'); }, 1500);
+        setTimeout(() => { rank2.classList.remove('hidden'); rank2.classList.add('reveal-anim'); }, 4000);
+        setTimeout(() => { rank1.classList.remove('hidden'); rank1.classList.add('reveal-anim'); }, 7000);
+        
+        // 9 秒後浮現「查看全班完整排名」的按鈕
+        setTimeout(() => {
+            const btn = document.getElementById('showFullRankBtn');
+            btn.classList.remove('hidden');
+            btn.classList.add('reveal-anim');
+        }, 9000);
+
+        // 同時偷偷把全班排名的表格資料準備好
+        const tbody = document.getElementById('fullRankingTableBody');
+        tbody.innerHTML = '';
+        allStudents.forEach((student, index) => {
+            let medalStr = '';
+            if (index === 0) medalStr = '<span class="medal-icon">🥇</span>';
+            else if (index === 1) medalStr = '<span class="medal-icon">🥈</span>';
+            else if (index === 2) medalStr = '<span class="medal-icon">🥉</span>';
+            else medalStr = `第 ${index + 1} 名`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${medalStr}</td>
+                    <td style="font-weight:bold;">${student.name}</td>
+                    <td style="color:#28a745; font-weight:bold;">${student.score} 分</td>
+                </tr>
+            `;
+        });
+    });
+
+    // 點擊按鈕後，隱藏頒獎典禮，顯示全班表格
+    function showFullRanking() {
+        document.getElementById('finalResultSection').classList.add('hidden');
+        document.getElementById('fullRankingSection').classList.remove('hidden');
+    }
+
+    // --- 學生端作答邏輯 ---
+    socket.on('buzzer_activated', () => {
+        stopBuzzerMove(); // 每次開啟前先徹底清理舊計時器，防止加速問題
+        if (myRole === 'student' && currentQuestionMode === 'buzzer') {
+            const btn = document.getElementById('buzzerBtn');
+            
+            // 立即給予第一個隨機位置，避免從上一位置或原點閃現
+            const maxX = window.innerWidth - 120;
+            const maxY = window.innerHeight - 120;
+            btn.style.left = Math.max(10, Math.random() * maxX) + 'px';
+            btn.style.top = Math.max(10, Math.random() * maxY) + 'px';
+            btn.classList.remove('hidden');
+            
+            moveInterval = setInterval(() => {
+                const maxX = window.innerWidth - 120;
+                const maxY = window.innerHeight - 120;
+                btn.style.left = Math.max(10, Math.random() * maxX) + 'px';
+                btn.style.top = Math.max(10, Math.random() * maxY) + 'px';
+            }, 600);
+        }
+    });
+
+    socket.on('fast_mode_start', () => {
+        if (myRole === 'student' && currentQuestionMode === 'fast') {
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(btn => {
+                btn.disabled = false;
+                btn.style.backgroundColor = '#fd7e14'; 
+            });
+        }
+    });
+
+    function buzz() {
+        socket.emit('student_buzz');
+        stopBuzzerMove();
+    }
+
+    socket.on('buzzer_queue_updated', (queueNames) => {
+        document.getElementById('queueDisplay').innerText = queueNames.join(' ➔ ') || '無';
+    });
+
+    socket.on('unlock_answer', () => {
+        if (myRole === 'student' && currentQuestionMode === 'buzzer') {
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(btn => btn.disabled = false);
+        }
+    });
+
+    socket.on('reveal_answer', (data) => {
+        stopBuzzerMove();
+        
+        // 禁用教師端開放搶答/開始作答與公布答案按鈕
+        const buzzerBtn = document.getElementById('buzzerModeBtn');
+        const fastBtn = document.getElementById('fastModeBtn');
+        const revealBtn = document.getElementById('revealBtn');
+        if (buzzerBtn) buzzerBtn.disabled = true;
+        if (fastBtn) fastBtn.disabled = true;
+        if (revealBtn) revealBtn.disabled = true;
+
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === data.answerIndex) {
+                btn.style.backgroundColor = '#28a745';
+                btn.style.color = '#fff';
+                btn.style.border = '3px solid #ffc107';
+                btn.style.fontWeight = 'bold';
+                btn.innerText = '✅ ' + data.optionText + ' (正確答案)';
+            } else {
+                btn.style.backgroundColor = '#6c757d';
+                btn.style.color = '#fff';
+                btn.style.opacity = '0.6';
+            }
+        });
+    });
+
+    function submitAnswer(index) {
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(btn => {
+            btn.disabled = true; 
+            btn.style.backgroundColor = '#ccc';
+        });
+        socket.emit('submit_answer', index);
+    }
+
+    socket.io.on && socket.on('system_message', logMessage);
+
+    function logMessage(msg) {
+        const msgDiv = document.getElementById('messages');
+        msgDiv.innerHTML += `<div>${msg}</div>`;
+        msgDiv.scrollTop = msgDiv.scrollHeight;
+    }
+</script>
+</body>
+</html>

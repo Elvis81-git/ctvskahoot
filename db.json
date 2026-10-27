@@ -1,0 +1,482 @@
+[
+  {
+    "id": 1,
+    "type": "multiple_choice",
+    "question": "1. 下列敘述何者錯誤？",
+    "options": [
+      "(A) 資料夾中可以建立新資料夾",
+      "(B) 資料夾中可以儲存新檔案",
+      "(C) 檔案中可以建立新資料夾",
+      "(D) 檔案中可以儲存資料。"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 2,
+    "type": "multiple_choice",
+    "question": "2. 以下那個組合鍵可以切換中英文輸入？",
+    "options": [
+      "(A) Ctrl + Shift",
+      "(B) Ctrl + Space",
+      "(C) Ctrl + C",
+      "(D) Ctrl + Alt。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 3,
+    "type": "multiple_choice",
+    "question": "3. 以下那個組合鍵可以切換不同輸入法？",
+    "options": [
+      "(A) Ctrl + Shift",
+      "(B) Ctrl + Space",
+      "(C) Ctrl + C",
+      "(D) Ctrl + Alt。"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 4,
+    "type": "multiple_choice",
+    "question": "4. 下列敘述何者正確？",
+    "options": [
+      "(A) 資料夾中只能儲存資料夾",
+      "(B) 資料夾中只能儲存檔案",
+      "(C) 資料夾可以儲存資料夾和檔案",
+      "(D) 資料夾中可以輸入資料。"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 5,
+    "type": "multiple_choice",
+    "question": "5. 下列那一個鍵可以刪除游標左邊一個字？",
+    "options": [
+      "(A) Del",
+      "(B) Delete",
+      "(C) Backspace",
+      "(D) Space。"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 6,
+    "type": "multiple_choice",
+    "question": "6. 下列那一個鍵可能會移動游標？",
+    "options": [
+      "(A) Ctrl",
+      "(B) Alt",
+      "(C) Shift",
+      "(D) Page Up。"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 7,
+    "type": "multiple_choice",
+    "question": "7. 檔案的目的為",
+    "options": [
+      "(A) 管理檔案",
+      "(B) 管理資料夾",
+      "(C) 分享檔案與設備",
+      "(D) 存放程式或資料。"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 8,
+    "type": "multiple_choice",
+    "question": "8. 如果要一直輸入英文大寫可按下列何鍵",
+    "options": [
+      "(A) Scroll Lock",
+      "(B) Caps Lock",
+      "(C) Ctrl",
+      "(D) Alt。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 9,
+    "type": "multiple_choice",
+    "question": "9. 哪一個按鈕可以切換[插入模式]和[取代模式]？",
+    "options": [
+      "(A) Delete",
+      "(B) Caps Lock",
+      "(C) Insert",
+      "(D) Num Lock。"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 10,
+    "type": "multiple_choice",
+    "question": "10. 哪一個按鈕可以鎖定輔助鍵區輸入數字？",
+    "options": [
+      "(A) Delete",
+      "(B) Caps Lock",
+      "(C) Insert",
+      "(D) Num Lock。"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 11,
+    "type": "multiple_choice",
+    "question": "11. 下列哪一個鍵不屬於基準鍵的 8 鍵之ㄧ？",
+    "options": [
+      "(A) A 鍵",
+      "(B) F 鍵",
+      "(C) G 鍵",
+      "(D) ; 鍵。"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 12,
+    "type": "multiple_choice",
+    "question": "12. 左手食指負責哪一個按鍵？",
+    "options": [
+      "(A) Y",
+      "(B) G",
+      "(C) N",
+      "(D) H。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 13,
+    "type": "multiple_choice",
+    "question": "13. 右手食指負責哪一個按鍵？",
+    "options": [
+      "(A) Y",
+      "(B) G",
+      "(C) V",
+      "(D) T。"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 14,
+    "type": "multiple_choice",
+    "question": "14. 左手小指不負責哪一個按鍵？",
+    "options": [
+      "(A) Q",
+      "(B) A",
+      "(C) Z",
+      "(D) S。"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 15,
+    "type": "multiple_choice",
+    "question": "15. 右手小指不負責哪一個按鍵？",
+    "options": [
+      "(A) P",
+      "(B) L",
+      "(C) ;",
+      "(D) /。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 16,
+    "type": "multiple_choice",
+    "question": "16. 英文打字每段一開始要先空多少空白？",
+    "options": [
+      "(A) 2",
+      "(B) 5",
+      "(C) 3",
+      "(D) 8。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 17,
+    "type": "multiple_choice",
+    "question": "17. 英文打字每打錯 1 擊要扣總擊數多少擊？",
+    "options": [
+      "(A) 10",
+      "(B) 20",
+      "(C) 30",
+      "(D) 50。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 18,
+    "type": "multiple_choice",
+    "question": "18. 以下哪一種中文輸入法是使用拼音的方式輸入？",
+    "options": [
+      "(A) 新注音",
+      "(B) 倉頡",
+      "(C) 大新倉頡",
+      "(D) 嘸蝦米。"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 19,
+    "type": "multiple_choice",
+    "question": "19. 依據輸入設備的不同，常見的輸入法不包含哪一種？",
+    "options": [
+      "(A) 鍵盤輸入法",
+      "(B) 倉頡輸入法",
+      "(C) 手寫輸入法",
+      "(D) 語音輸入法。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 20,
+    "type": "multiple_choice",
+    "question": "20. 英文打字時每段一開始要留 5 個空白，可以透過哪一個鍵完成？",
+    "options": [
+      "(A) Esc",
+      "(B) Shift",
+      "(C) Tab",
+      "(D) Ctrl。"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 21,
+    "type": "multiple_choice",
+    "question": "21. 下列哪一個軟體不屬於文書處理軟體？",
+    "options": [
+      "(A) Word",
+      "(B) Word Pad",
+      "(C) Excel",
+      "(D) Writer"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 22,
+    "type": "multiple_choice",
+    "question": "22. 下列關於邊界敘述何者正確？",
+    "options": [
+      "(A) 可由「檔案/ 選項」中設定",
+      "(B) 可由「版面設定」中設定",
+      "(C) 可由「段落」中設定",
+      "(D) 可由「字型」中設定。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 23,
+    "type": "multiple_choice",
+    "question": "23. 如果要讓字體呈現上標字和下標字，應在何處設定？",
+    "options": [
+      "(A) 可由「字型」中設定",
+      "(B) 可由「常用/圍繞字元」中設定",
+      "(C) 可由「段落」中設定",
+      "(D) 可由「常用/樣式」中設定。"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 24,
+    "type": "multiple_choice",
+    "question": "24. 在 Word 中，關於「常用→字型」功能，下列敘述何者不正確？",
+    "options": [
+      "(A) 中文字型、英文字型可分別設定字型類型",
+      "(B) 底線類別有雙線類別",
+      "(C) 可設定字型色彩",
+      "(D) 不可設定雙刪除線效果。"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 25,
+    "type": "multiple_choice",
+    "question": "25. 在 Word 中「格式→框線及網底」功能可應用於下列哪些項目的框線設定",
+    "options": [
+      "(A) 段落加上框線",
+      "(B) 表格加上框線",
+      "(C) 文字加上框線",
+      "(D) 以上皆可。"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 26,
+    "type": "multiple_choice",
+    "question": "26. 下列對 Word 段落功能的敘述，下列何者為非？",
+    "options": [
+      "(A) 與前後段距離無法調整",
+      "(B) 可調整段落的左右邊界縮排",
+      "(C) 可控制行與行之間的距離",
+      "(D) 可指定分散對齊之格式。"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 27,
+    "type": "multiple_choice",
+    "question": "27. 要加入項目符號時，該執行哪個功能？",
+    "options": [
+      "(A) 段落→項目符號",
+      "(B) 段落→編號",
+      "(C) 插入→項目符號及編號",
+      "(D) 工具→項目符號及編號。"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 28,
+    "type": "multiple_choice",
+    "question": "28. 在 Word 中圖片和文字之間的排版設定用哪個功能設定最適合？",
+    "options": [
+      "(A) 圖片剪裁",
+      "(B) 圖片對齊",
+      "(C) 文繞圖",
+      "(D) 段落設定。"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 29,
+    "type": "multiple_choice",
+    "question": "29. 當我們輸入完一段文字時，按下哪個鍵後，就會產生一個「段落」？",
+    "options": [
+      "(A) Shift",
+      "(B) Enter",
+      "(C) Ctrl",
+      "(D) Alt。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 30,
+    "type": "multiple_choice",
+    "question": "30. 要將文字設定網底時，該執行哪個功能？",
+    "options": [
+      "(A) 檔案/網底",
+      "(B) 插入/網底",
+      "(C) 常用/字元網底",
+      "(D) 版面配置/網底。"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 31,
+    "type": "multiple_choice",
+    "question": "31. 想要在表格中畫出斜線，請問應使用下列哪項功能？",
+    "options": [
+      "(A) 合併儲存格",
+      "(B) 分割儲存格",
+      "(C) 手繪表格",
+      "(D) 插入表格。"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 32,
+    "type": "multiple_choice",
+    "question": "32. 想要插入有造型的水平線，應該請問應使用下列哪項功能？",
+    "options": [
+      "(A) 表格",
+      "(B) 框線及網底",
+      "(C) 手繪表格",
+      "(D) 段落。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 33,
+    "type": "multiple_choice",
+    "question": "33. 在 Word 的「常用/段落」功能中，可以完成下列哪種效果？",
+    "options": [
+      "(A) 版面的設定",
+      "(B) 文字輸入法的設定",
+      "(C) 頁首/頁尾的設定",
+      "(D) 縮排與行距的設定。"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 34,
+    "type": "multiple_choice",
+    "question": "34. 在 Word 文件中的圖片上按滑鼠左鍵一下，這樣的動作可以",
+    "options": [
+      "(A) 選取圖片",
+      "(B) 刪除圖片",
+      "(C) 改變圖片大小",
+      "(D) 複製圖片。"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 35,
+    "type": "multiple_choice",
+    "question": "35. 在 Word 文件檔中，如果要在每頁的相同位置顯現圖片，可在下列何項功能中設定？",
+    "options": [
+      "(A) 頁首與頁尾",
+      "(B) 文字藝術師",
+      "(C) 樣式",
+      "(D) 版面設定。"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 36,
+    "type": "multiple_choice",
+    "question": "36. 在文書處理軟體 Word 中，若要使用「複製格式」的功能，可按下列哪一項按鈕？",
+    "options": [
+      "(A) 拼字與文法檢查 (abc)",
+      "(B) 字型色彩 (A)",
+      "(C) 複製格式 (刷子)",
+      "(D) 儲存檔案 (磁片)"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 37,
+    "type": "multiple_choice",
+    "question": "37. 小明覺得文件中的文字標題不夠吸引人，利用 Word 哪一個功能可製作出富有變化的藝術文字呢？",
+    "options": [
+      "(A) 快取圖案",
+      "(B) 美工圖片",
+      "(C) 文字方塊",
+      "(D) 文字藝術師。"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 38,
+    "type": "multiple_choice",
+    "question": "38. 下列哪一種檢視模式，與實際列印後的結果會最接近？",
+    "options": [
+      "(A) 大綱模式",
+      "(B) 文件引導模式",
+      "(C) 整頁模式",
+      "(D) 標準模式。"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 39,
+    "type": "multiple_choice",
+    "question": "39. 當我們的某一張圖要疊在一張圖上面時，選擇[文繞圖]之後應再選擇？",
+    "options": [
+      "(A) 文字在前",
+      "(B) 文字在後",
+      "(C) 與文字排列",
+      "(D) 矩形。"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 40,
+    "type": "multiple_choice",
+    "question": "40. 要取得 Microsoft office 提供的網路上的圖片，應使用以下哪個功能？",
+    "options": [
+      "(A) [插入]/[圖片]",
+      "(B) [插入]/[圖案]",
+      "(C) [插入]/[線上圖片]",
+      "(D) 使用 SmartArt。"
+    ],
+    "answer": 2
+  }
+]
