@@ -1,15 +1,106 @@
+require('dotenv').config();
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const fs = require('fs');
 const path = require('path');
+const multer = require('multer');
+const {
+    extractTextFromFile,
+    parseQuestionsWithRegex,
+    parseQuestionsWithGemini,
+    normalizeQuestions
+} = require('./questionParser');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-// 提供前端靜態檔案
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 15 * 1024 * 1024 } // 15MB 上限
+});
+
+// 解析 JSON body 與提供前端靜態檔案
+app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// 回報後端是否已設定預設 API Key（絕不回傳實際金鑰內容）
+app.get('/api/config', (req, res) => {
+    const hasDefaultApiKey = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim());
+    res.json({ hasDefaultApiKey });
+});
+
+// 題庫自動解析 API（支援 .json / .docx / .pdf / .txt 或純文字貼上）
+app.post('/api/parse-questions', upload.single('file'), async (req, res) => {
+    try {
+        const file = req.file;
+        const rawTextInput = (req.body?.rawText || '').trim();
+        const customApiKey = (req.body?.apiKey || '').trim();
+        const forceAi = req.body?.forceAi === 'true' || req.body?.forceAi === true;
+
+        if (!file && !rawTextInput) {
+            return res.status(400).json({ error: '請選擇檔案或貼上題目文字' });
+        }
+
+        // 1. 若上傳的是 .json 檔，直接解析驗證
+        if (file && file.originalname.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(file.buffer.toString('utf8'));
+            const normalized = normalizeQuestions(parsed);
+            if (normalized.length === 0) {
+                return res.status(400).json({ error: 'JSON 格式錯誤或未包含有效選擇題（需包含 question, options, answer）' });
+            }
+            return res.json({
+                source: 'json',
+                questions: normalized,
+                message: `成功讀取 JSON 題庫（共 ${normalized.length} 題）`
+            });
+        }
+
+        // 2. 抽取文字內容（Word / PDF / TXT / 貼上文字）
+        let extractedText = rawTextInput;
+        if (file) {
+            extractedText = await extractTextFromFile(file.buffer, file.originalname, file.mimetype);
+        }
+
+        // 3. 第一階段：本地規則自動解析（免費、快速）
+        if (!forceAi) {
+            const regexQuestions = parseQuestionsWithRegex(extractedText);
+            if (regexQuestions.length > 0) {
+                return res.json({
+                    source: 'regex',
+                    questions: regexQuestions,
+                    message: `本地規則自動解析成功（共 ${regexQuestions.length} 題，未消耗 API 額度）`
+                });
+            }
+        }
+
+        // 4. 第二階段：規則無法解析（或教師強制使用 AI）→ 呼叫 Gemini API
+        const effectiveApiKey = customApiKey || (process.env.GEMINI_API_KEY || '').trim();
+        if (!effectiveApiKey) {
+            return res.status(400).json({
+                needsApiKey: true,
+                error: '本地規則無法自動辨識此檔案格式，請輸入 Gemini API Key（或於伺服器環境變數設定預設 GEMINI_API_KEY）以進行 AI 智慧解析。'
+            });
+        }
+
+        const aiQuestions = await parseQuestionsWithGemini({
+            rawText: extractedText,
+            fileBuffer: file ? file.buffer : null,
+            mimeType: file ? file.mimetype : '',
+            apiKey: effectiveApiKey
+        });
+
+        return res.json({
+            source: 'gemini',
+            questions: aiQuestions,
+            message: `AI 智慧解析成功（共 ${aiQuestions.length} 題）`
+        });
+    } catch (err) {
+        console.error('題庫解析失敗:', err);
+        return res.status(500).json({ error: err.message || '題庫解析發生錯誤' });
+    }
+});
 
 // 讀取預設題庫
 const defaultQuestions = JSON.parse(fs.readFileSync(path.join(__dirname, 'db.json'), 'utf8'));

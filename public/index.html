@@ -118,13 +118,49 @@
                 </div>
 
                 <!-- 題庫管理區塊 -->
-                <div style="background: #f1f8ff; padding: 10px; border-radius: 5px; border: 1px solid #b8daff; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;">
-                    <span style="font-weight: bold; color: #004085;">📚 題庫管理：</span>
-                    <input type="file" id="questionFileInput" accept=".json,application/json" class="hidden" onchange="handleQuestionFileUpload(event)">
-                    <button onclick="document.getElementById('questionFileInput').click()" style="background-color: #28a745; padding: 6px 12px; font-size: 14px; margin: 2px;">📂 上傳自訂題庫 (.json)</button>
-                    <button onclick="shuffleQuestions()" style="background-color: #e83e8c; padding: 6px 12px; font-size: 14px; margin: 2px;">🔀 隨機打亂題目與選項</button>
-                    <button onclick="downloadSampleJson()" style="background-color: #6f42c1; padding: 6px 12px; font-size: 14px; margin: 2px;">📥 下載題庫範例檔</button>
-                    <button onclick="resetDefaultQuestions()" style="background-color: #6c757d; padding: 6px 12px; font-size: 14px; margin: 2px;">🔄 還原預設題庫</button>
+                <div style="background: #f1f8ff; padding: 12px; border-radius: 5px; border: 1px solid #b8daff; margin-bottom: 15px;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;">
+                        <span style="font-weight: bold; color: #004085;">📚 題庫管理：</span>
+                        <input type="file" id="questionFileInput" accept=".json,.docx,.pdf,.txt,.md,application/json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" class="hidden" onchange="handleQuestionFileUpload(event)">
+                        <button onclick="document.getElementById('questionFileInput').click()" style="background-color: #28a745; padding: 6px 12px; font-size: 14px; margin: 2px;">📂 上傳題庫 (Word / PDF / TXT / JSON)</button>
+                        <button onclick="toggleImportHelper()" style="background-color: #007bff; padding: 6px 12px; font-size: 14px; margin: 2px;">📝 貼上文字 / API 設定</button>
+                        <button onclick="shuffleQuestions()" style="background-color: #e83e8c; padding: 6px 12px; font-size: 14px; margin: 2px;">🔀 隨機打亂題目與選項</button>
+                        <button onclick="downloadSampleJson()" style="background-color: #6f42c1; padding: 6px 12px; font-size: 14px; margin: 2px;">📥 下載題庫範例檔</button>
+                        <button onclick="resetDefaultQuestions()" style="background-color: #6c757d; padding: 6px 12px; font-size: 14px; margin: 2px;">🔄 還原預設題庫</button>
+                    </div>
+
+                    <!-- 貼上文字與 API Key 設定區 -->
+                    <div id="importHelperPanel" class="hidden" style="margin-top: 12px; padding: 12px; background: white; border: 1px solid #ced4da; border-radius: 6px; text-align: left;">
+                        <div style="margin-bottom: 8px; font-size: 13px; color: #495057;">
+                            💡 系統會先用<strong>免費本地規則</strong>自動解析 Word / PDF / 純文字；若格式太亂無法辨識，才會自動改用 Gemini API Key 智慧解析。
+                        </div>
+                        <div id="apiKeyStatusBadge" style="margin-bottom: 8px; font-size: 13px; font-weight: bold;"></div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;">
+                            <label for="customApiKeyInput" style="font-size: 13px; font-weight: bold; color: #333;">🔑 Gemini API Key：</label>
+                            <input type="password" id="customApiKeyInput" placeholder="伺服器有預設則免填；若無或想自訂可貼上 AIza..." style="flex: 1; min-width: 220px; padding: 6px 10px; font-size: 13px; border: 1px solid #ced4da; border-radius: 4px;" onchange="saveTeacherApiKey(this.value)">
+                            <label style="font-size: 12px; color: #555; cursor: pointer;">
+                                <input type="checkbox" id="forceAiCheckbox"> 強制使用 AI 解析
+                            </label>
+                        </div>
+                        <textarea id="rawQuestionText" rows="4" placeholder="也可以直接把 Word / PDF 裡的題目文字複製貼到這裡，再按下方「開始解析文字」..." style="width: 100%; box-sizing: border-box; padding: 8px; font-size: 13px; border: 1px solid #ced4da; border-radius: 4px; resize: vertical;"></textarea>
+                        <div style="margin-top: 6px; text-align: right;">
+                            <button onclick="parsePastedText()" style="background-color: #17a2b8; padding: 6px 14px; font-size: 13px; margin: 0;">✨ 開始解析貼上的文字</button>
+                        </div>
+                    </div>
+
+                    <!-- 解析狀態與預覽確認區 -->
+                    <div id="parseStatusMessage" class="hidden" style="margin-top: 10px; padding: 8px 12px; border-radius: 4px; font-size: 14px; text-align: left;"></div>
+                    <div id="parsedPreviewPanel" class="hidden" style="margin-top: 10px; padding: 12px; background: white; border: 2px solid #28a745; border-radius: 6px; text-align: left;">
+                        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <strong id="parsedPreviewTitle" style="color: #155724; font-size: 15px;"></strong>
+                            <div>
+                                <button onclick="downloadParsedJson()" style="background-color: #6f42c1; padding: 5px 10px; font-size: 13px; margin: 2px;">💾 下載轉好的 JSON</button>
+                                <button onclick="applyParsedQuestions()" style="background-color: #28a745; padding: 5px 12px; font-size: 13px; margin: 2px; font-weight: bold;">🚀 確認載入題庫</button>
+                                <button onclick="cancelParsedPreview()" style="background-color: #6c757d; padding: 5px 10px; font-size: 13px; margin: 2px;">取消</button>
+                            </div>
+                        </div>
+                        <div id="parsedPreviewList" style="max-height: 180px; overflow-y: auto; font-size: 13px; background: #f8f9fa; padding: 8px; border-radius: 4px; border: 1px solid #e9ecef;"></div>
+                    </div>
                 </div>
 
                 <button id="buzzerModeBtn" onclick="startBuzzer()">開放搶答 (由系統倒數3秒)</button>
@@ -214,6 +250,7 @@
         
         if (role === 'teacher') {
             document.getElementById('teacherPanel').classList.remove('hidden');
+            loadTeacherApiConfig();
         }
     }
 
@@ -320,38 +357,179 @@
         socket.emit('teacher_finish_quiz');
     }
 
-    // 上傳自訂題庫 (.json)
-    function handleQuestionFileUpload(event) {
+    let pendingParsedQuestions = null;
+    let lastUploadedFile = null;
+
+    async function loadTeacherApiConfig() {
+        try {
+            const savedKey = localStorage.getItem('ctvskahoot_gemini_api_key') || '';
+            const keyInput = document.getElementById('customApiKeyInput');
+            if (keyInput && savedKey) keyInput.value = savedKey;
+
+            const res = await fetch('/api/config');
+            const data = await res.json();
+            const badge = document.getElementById('apiKeyStatusBadge');
+            if (!badge) return;
+
+            if (data.hasDefaultApiKey) {
+                badge.innerHTML = '🟢 <span style="color:#155724;">伺服器已設定預設 Gemini API Key（已隱藏保護，免手動輸入）</span>';
+            } else {
+                badge.innerHTML = '🟡 <span style="color:#856404;">伺服器未設定預設 API Key；若規則無法解析檔案，請於下方貼上教師自己的 Gemini API Key</span>';
+            }
+        } catch (err) {
+            console.error('無法讀取伺服器設定:', err);
+        }
+    }
+
+    function saveTeacherApiKey(val) {
+        const trimmed = (val || '').trim();
+        if (trimmed) {
+            localStorage.setItem('ctvskahoot_gemini_api_key', trimmed);
+        } else {
+            localStorage.removeItem('ctvskahoot_gemini_api_key');
+        }
+    }
+
+    function toggleImportHelper() {
+        const panel = document.getElementById('importHelperPanel');
+        panel.classList.toggle('hidden');
+    }
+
+    function showParseStatus(message, type = 'info') {
+        const el = document.getElementById('parseStatusMessage');
+        el.classList.remove('hidden');
+        const styles = {
+            info: { bg: '#d1ecf1', color: '#0c5460', border: '1px solid #bee5eb' },
+            success: { bg: '#d4edda', color: '#155724', border: '1px solid #c3e6cb' },
+            error: { bg: '#f8d7da', color: '#721c24', border: '1px solid #f5c6cb' }
+        };
+        const s = styles[type] || styles.info;
+        el.style.backgroundColor = s.bg;
+        el.style.color = s.color;
+        el.style.border = s.border;
+        el.innerText = message;
+    }
+
+    function renderParsedPreview(questions, message) {
+        pendingParsedQuestions = questions;
+        const panel = document.getElementById('parsedPreviewPanel');
+        const title = document.getElementById('parsedPreviewTitle');
+        const list = document.getElementById('parsedPreviewList');
+
+        title.innerText = `✅ ${message}（請確認後載入）`;
+        list.innerHTML = '';
+
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+        questions.slice(0, 10).forEach((q) => {
+            const item = document.createElement('div');
+            item.style.padding = '6px 0';
+            item.style.borderBottom = '1px solid #dee2e6';
+            const ansLetter = letters[q.answer] || (q.answer + 1);
+            item.innerHTML = `<strong>${escapeHtml(q.question)}</strong><br><span style="color:#555;">${q.options.map(escapeHtml).join(' ｜ ')}</span> <span style="color:#28a745; font-weight:bold;">[正解: ${ansLetter}]</span>`;
+            list.appendChild(item);
+        });
+
+        if (questions.length > 10) {
+            const more = document.createElement('div');
+            more.style.padding = '6px 0';
+            more.style.color = '#666';
+            more.innerText = `... 還有另外 ${questions.length - 10} 題`;
+            list.appendChild(more);
+        }
+
+        panel.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    async function sendParseRequest({ file = null, rawText = '' }) {
+        showParseStatus('⏳ 正在解析題庫中，請稍候...', 'info');
+        document.getElementById('parsedPreviewPanel').classList.add('hidden');
+
+        const formData = new FormData();
+        if (file) formData.append('file', file);
+        if (rawText) formData.append('rawText', rawText);
+
+        const customKey = (document.getElementById('customApiKeyInput')?.value || '').trim();
+        if (customKey) formData.append('apiKey', customKey);
+
+        const forceAi = document.getElementById('forceAiCheckbox')?.checked;
+        if (forceAi) formData.append('forceAi', 'true');
+
+        try {
+            const res = await fetch('/api/parse-questions', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                showParseStatus('❌ ' + (data.error || '解析失敗'), 'error');
+                if (data.needsApiKey) {
+                    document.getElementById('importHelperPanel').classList.remove('hidden');
+                    document.getElementById('customApiKeyInput').focus();
+                }
+                return;
+            }
+
+            showParseStatus('🎉 ' + data.message, 'success');
+            renderParsedPreview(data.questions, data.message);
+        } catch (err) {
+            showParseStatus('❌ 連線失敗：' + err.message, 'error');
+        }
+    }
+
+    // 上傳自訂題庫 (.json / .docx / .pdf / .txt)
+    async function handleQuestionFileUpload(event) {
         const file = event.target.files[0];
         if (!file) return;
+        lastUploadedFile = file;
+        await sendParseRequest({ file });
+        event.target.value = '';
+    }
 
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            try {
-                const parsed = JSON.parse(e.target.result);
-                if (!Array.isArray(parsed) || parsed.length === 0) {
-                    alert('❌ 檔案格式錯誤：JSON 內容必須是包含題目的陣列 [...]');
-                    return;
-                }
-
-                // 檢查每題是否具備基本欄位
-                for (let i = 0; i < parsed.length; i++) {
-                    const q = parsed[i];
-                    if (typeof q.question !== 'string' || !Array.isArray(q.options) || typeof q.answer !== 'number') {
-                        alert(`❌ 第 ${i + 1} 題格式不完整！每題必須包含 question (字串)、options (陣列) 與 answer (數字索引 0~3)。`);
-                        return;
-                    }
-                }
-
-                const resetScores = confirm(`✅ 成功讀取 ${parsed.length} 題！\n\n請問是否要同時將「目前所有學生的積分歸零」重新計分？\n（按「確定」歸零積分，按「取消」保留現有積分）`);
-                socket.emit('teacher_upload_questions', { newQuestions: parsed, resetScores });
-            } catch (err) {
-                alert('❌ JSON 語法解析失敗，請確認檔案是否為正確的 JSON 格式！\n錯誤訊息：' + err.message);
-            } finally {
-                event.target.value = ''; // 清空 input 以便重複選擇同檔案
+    // 解析貼上的純文字
+    async function parsePastedText() {
+        const rawText = (document.getElementById('rawQuestionText')?.value || '').trim();
+        if (!rawText) {
+            if (lastUploadedFile) {
+                await sendParseRequest({ file: lastUploadedFile });
+                return;
             }
-        };
-        reader.readAsText(file, 'UTF-8');
+            return alert('請先貼上題目文字，或上傳檔案！');
+        }
+        await sendParseRequest({ rawText });
+    }
+
+    function applyParsedQuestions() {
+        if (!Array.isArray(pendingParsedQuestions) || pendingParsedQuestions.length === 0) return;
+        const resetScores = confirm(`準備載入 ${pendingParsedQuestions.length} 題！\n\n請問是否要同時將「目前所有學生的積分歸零」重新計分？\n（按「確定」歸零積分，按「取消」保留現有積分）`);
+        socket.emit('teacher_upload_questions', { newQuestions: pendingParsedQuestions, resetScores });
+        document.getElementById('parsedPreviewPanel').classList.add('hidden');
+        pendingParsedQuestions = null;
+    }
+
+    function cancelParsedPreview() {
+        pendingParsedQuestions = null;
+        document.getElementById('parsedPreviewPanel').classList.add('hidden');
+        document.getElementById('parseStatusMessage').classList.add('hidden');
+    }
+
+    function downloadParsedJson() {
+        if (!Array.isArray(pendingParsedQuestions) || pendingParsedQuestions.length === 0) return;
+        const blob = new Blob([JSON.stringify(pendingParsedQuestions, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'converted_questions.json';
+        a.click();
+        URL.revokeObjectURL(url);
     }
 
     // 隨機打亂題目與選項
