@@ -275,23 +275,39 @@ async function parseQuestionsWithGemini({ rawText, fileBuffer, mimeType, apiKey 
         throw new Error('檔案中沒有可辨識的文字內容');
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: {
-                temperature: 0.1,
-                responseMimeType: 'application/json'
-            }
-        })
-    });
+    const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+    let data = null;
+    let lastErrorMsg = '';
 
-    const data = await response.json();
-    if (!response.ok) {
-        const errMsg = data?.error?.message || `HTTP ${response.status}`;
-        throw new Error(`Gemini API 呼叫失敗：${errMsg}`);
+    for (const modelName of candidateModels) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts }],
+                generationConfig: {
+                    temperature: 0.1,
+                    responseMimeType: 'application/json'
+                }
+            })
+        });
+
+        data = await response.json();
+        if (response.ok) {
+            lastErrorMsg = '';
+            break;
+        }
+
+        lastErrorMsg = data?.error?.message || `HTTP ${response.status}`;
+        // 若是模型不可用 / 已下線，自動嘗試下一個候選模型；若是 Key 無效或額度錯誤則直接中止
+        if (!/no longer available|not found|not supported/i.test(lastErrorMsg)) {
+            break;
+        }
+    }
+
+    if (lastErrorMsg) {
+        throw new Error(`Gemini API 呼叫失敗：${lastErrorMsg}`);
     }
 
     const outputText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
